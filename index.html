@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 لعبة المغامرة الرياضية</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 520px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    text-align: center;
+    animation: fadeIn .4s ease;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pop    { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+  @keyframes shake  { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+
+  .pop   { animation: pop   .35s ease; }
+  .shake { animation: shake .35s ease; }
+
+  h1 { font-size: 1.7rem; color: #ffd460; margin-bottom: 6px; }
+  .subtitle { color: #aaa; font-size: .95rem; margin-bottom: 24px; }
+
+  .level-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #4ecca3, #0f9b72);
+    color: #1a1a2e;
+    font-weight: 700;
+    font-size: .85rem;
+    padding: 4px 14px;
+    border-radius: 30px;
+    margin-bottom: 14px;
+  }
+
+  .question-box {
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 22px 18px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #4ecca3;
+    line-height: 1.6;
+    margin: 18px 0;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  input[type=text], input[type=number] {
+    width: 140px;
+    padding: 12px;
+    font-size: 1.4rem;
+    text-align: center;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    outline: none;
+    transition: border .2s;
+    margin: 8px 0;
+    font-family: inherit;
+  }
+  input:focus { border-color: #4ecca3; }
+
+  .name-input {
+    width: 240px;
+    font-size: 1.1rem;
+  }
+
+  button {
+    display: inline-block;
+    padding: 13px 32px;
+    border-radius: 14px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    font-family: inherit;
+    margin: 6px 4px;
+  }
+  button:hover  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+  button:active { transform: translateY(0); }
+
+  .btn-primary { background: linear-gradient(135deg,#4ecca3,#0f9b72); color: #1a1a2e; }
+  .btn-yellow  { background: linear-gradient(135deg,#ffd460,#f5a623); color: #1a1a2e; }
+  .btn-red     { background: linear-gradient(135deg,#e94560,#b5253b); color: #fff; }
+  .btn-blue    { background: linear-gradient(135deg,#60a5fa,#3b82f6); color: #fff; }
+
+  /* Progress bar */
+  .progress-wrap { background: rgba(255,255,255,0.1); border-radius: 10px; height: 10px; margin: 12px 0; overflow:hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; transition: width .4s ease; background: linear-gradient(90deg,#4ecca3,#ffd460); }
+
+  .progress-label { color:#aaa; font-size:.85rem; margin-bottom:4px; }
+
+  /* Feedback */
+  .feedback {
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 12px;
+    margin: 10px 0;
+    min-height: 44px;
+    transition: all .3s;
+  }
+  .feedback.correct { background: rgba(78,204,163,.15); color:#4ecca3; border:1px solid #4ecca3; }
+  .feedback.wrong   { background: rgba(233,69, 96,.15); color:#e94560; border:1px solid #e94560; }
+  .feedback.hidden  { opacity:0; }
+
+  /* Score cards */
+  .score-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:18px 0; }
+  .score-card { background:rgba(255,255,255,.07); border-radius:14px; padding:12px 8px; }
+  .score-card .sc-num  { font-size:1.6rem; font-weight:800; }
+  .score-card .sc-lbl  { font-size:.75rem; color:#aaa; margin-top:2px; }
+
+  .final-bar { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:.9rem; color:#ddd; }
+  .final-bar .bar-track { flex:1; background:rgba(255,255,255,.1); border-radius:8px; height:14px; overflow:hidden; }
+  .final-bar .bar-fill  { height:100%; border-radius:8px; }
+  .final-bar .bar-score { width:36px; text-align:left; font-weight:700; }
+
+  .star { font-size:2.5rem; margin:10px 0; display:block; }
+  .pct  { font-size:2.2rem; font-weight:800; }
+
+  /* Stars animation */
+  @keyframes starPop { 0%{transform:scale(0) rotate(-30deg);opacity:0;} 60%{transform:scale(1.3) rotate(5deg);} 100%{transform:scale(1) rotate(0);opacity:1;} }
+  .star-anim { display:inline-block; animation: starPop .5s ease forwards; }
+
+  /* Responsive */
+  @media(max-width:480px){
+    .card { padding:24px 18px; }
+    h1 { font-size:1.35rem; }
+    .question-box { font-size:1.2rem; }
+    .score-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="app"></div>
+
+<script>
+// ═══════════════════════════════
+//  State
+// ═══════════════════════════════
+const state = {
+  name: '',
+  level: 0,
+  qIndex: 0,
+  questions: [],
+  scores: [0, 0, 0],
+};
+
+const app = document.getElementById('app');
+
+function render(html) {
+  app.innerHTML = html;
+  app.classList.remove('pop');
+  void app.offsetWidth;
+  app.classList.add('pop');
+}
+
+// ═══════════════════════════════
+//  Helpers
+// ═══════════════════════════════
+function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ═══════════════════════════════
+//  Question generators
+// ═══════════════════════════════
+function makeLevel1() {
+  const qs = [];
+  for (let i = 0; i < 5; i++) {
+    let a = rnd(1, 20), b = rnd(1, 20);
+    const op = Math.random() < 0.5 ? '+' : '-';
+    if (op === '-' && a < b) [a, b] = [b, a];
+    qs.push({ q: `${a}  ${op}  ${b}  = ?`, ans: op === '+' ? a + b : a - b });
+  }
+  return qs;
+}
+
+function makeLevel2() {
+  const qs = [];
+  for (let i = 0; i < 5; i++) {
+    const a = rnd(2, 10), b = rnd(2, 10);
+    qs.push({ q: `${a}  ×  ${b}  = ?`, ans: a * b });
+  }
+  return qs;
+}
+
+function makeLevel3(name) {
+  const pool = [];
+
+  let a = rnd(5,15), b = rnd(3,10);
+  pool.push({ q: `عند ${name} ${a} تفاحة، وأعطاه صديقه ${b} تفاحة.\nكم عدد التفاح عند ${name} الآن؟`, ans: a+b });
+
+  a = rnd(25,35); b = rnd(2,8);
+  pool.push({ q: `في الفصل ${a} طالباً، وغاب ${b} طلاب.\nكم عدد الطلاب الحاضرين؟`, ans: a-b });
+
+  a = rnd(3,6); b = rnd(5,10);
+  pool.push({ q: `عند ${name} ${a} علب أقلام،\nوكل علبة تحتوي ${b} أقلام.\nكم المجموع الكلي للأقلام؟`, ans: a*b });
+
+  a = rnd(50,100); b = rnd(10,40);
+  pool.push({ q: `ذهب ${name} للتسوق ومعه ${a} جنيه.\nاشترى كتاباً بـ ${b} جنيه.\nكم تبقى معه؟`, ans: a-b });
+
+  const d = rnd(2,5), q = rnd(3,8);
+  pool.push({ q: `أراد ${name} توزيع ${d*q} حلوى\nبالتساوي على ${d} أصدقاء.\nكم حلوى يأخذ كل صديق؟`, ans: q });
+
+  return shuffle(pool);
+}
+
+// ═══════════════════════════════
+//  Screens
+// ═══════════════════════════════
+function showWelcome() {
+  render(`
+    <h1>🎮 لعبة المغامرة الرياضية</h1>
+    <p class="subtitle">تعلّم الرياضيات وأنت تلعب!</p>
+    <p style="color:#ddd;margin-bottom:14px;">ما اسمك؟</p>
+    <br>
+    <input class="name-input" id="nameInput" type="text" placeholder="اكتب اسمك هنا..." maxlength="20">
+    <br><br>
+    <button class="btn-primary" onclick="startGame()">ابدأ اللعبة 🚀</button>
+  `);
+  document.getElementById('nameInput').focus();
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startGame();
+  });
+}
+
+function startGame() {
+  const val = document.getElementById('nameInput').value.trim();
+  state.name = val || 'صديقي';
+  state.scores = [0, 0, 0];
+  startLevel(1);
+}
+
+const LEVELS = {
+  1: { title: 'المرحلة 1: الجمع والطرح ➕➖', desc: '5 أسئلة بأرقام من 1 إلى 20', color: '#4ecca3' },
+  2: { title: 'المرحلة 2: جداول الضرب ✖️',   desc: '5 أسئلة من جداول الضرب 2–10', color: '#ffd460' },
+  3: { title: 'المرحلة 3: مسائل يومية 🌍',    desc: 'فكّر جيداً قبل الإجابة!',       color: '#c084fc' },
+};
+
+function startLevel(lvl) {
+  state.level  = lvl;
+  state.qIndex = 0;
+  state.questions = lvl === 1 ? makeLevel1() : lvl === 2 ? makeLevel2() : makeLevel3(state.name);
+
+  const L = LEVELS[lvl];
+  render(`
+    <span class="level-badge">المرحلة ${lvl} من 3</span>
+    <h1 style="color:${L.color}">${L.title}</h1>
+    <p class="subtitle" style="margin-top:8px;">${L.desc}</p>
+    <p style="color:#ddd;font-size:1.05rem;margin:20px 0;">
+      أهلاً <strong style="color:#ffd460">${state.name}</strong>! هل أنت جاهز؟
+    </p>
+    <button class="btn-primary" onclick="showQuestion()">جاهز — ابدأ! ✅</button>
+  `);
+}
+
+function showQuestion(feedback) {
+  if (state.qIndex >= state.questions.length) { endLevel(); return; }
+
+  const { qIndex, questions, level } = state;
+  const total = questions.length;
+  const L = LEVELS[level];
+  const qText = questions[qIndex].q.replace(/\n/g, '<br>');
+  const pct   = (qIndex / total) * 100;
+
+  let fbHtml = '';
+  if (feedback === 'correct') {
+    const praise = ['ممتاز! 🌟','رائع! 🎉','أحسنت! 💪','صح! ⭐','بطل! 🏆'][Math.floor(Math.random()*5)];
+    fbHtml = `<div class="feedback correct">${praise}</div>`;
+  } else if (feedback === 'wrong') {
+    fbHtml = `<div class="feedback wrong">❌ حاول أكثر في السؤال القادم!</div>`;
+  } else {
+    fbHtml = `<div class="feedback hidden">‎</div>`;
+  }
+
+  render(`
+    <span class="level-badge" style="background:linear-gradient(135deg,${L.color},#0f9b72)">
+      السؤال ${qIndex+1} / ${total}
+    </span>
+    <p class="progress-label" style="margin-top:10px;">التقدم</p>
+    <div class="progress-wrap">
+      <div class="progress-fill" style="width:${pct}%"></div>
+    </div>
+
+    ${fbHtml}
+
+    <div class="question-box" style="color:${L.color}">${qText}</div>
+
+    <input type="number" id="ansInput" placeholder="؟" min="0">
+    <br>
+    <button class="btn-primary" onclick="checkAnswer()">تحقق ✔</button>
+  `);
+
+  const inp = document.getElementById('ansInput');
+  inp.focus();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+}
+
+function checkAnswer() {
+  const inp = document.getElementById('ansInput');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.style.borderColor='#e94560'; inp.focus(); return; }
+
+  const correct = state.questions[state.qIndex].ans;
+
+  if (val === correct) {
+    state.scores[state.level - 1]++;
+    state.qIndex++;
+    showQuestion('correct');
+  } else {
+    showWrongAnswer(correct);
+  }
+}
+
+function showWrongAnswer(correct) {
+  render(`
+    <div style="padding:30px 0;">
+      <div style="font-size:3rem;">❌</div>
+      <h1 style="color:#e94560;margin:10px 0;">إجابة خاطئة!</h1>
+      <p style="color:#aaa;font-size:1rem;margin-bottom:16px;">الجواب الصحيح هو:</p>
+      <div style="font-size:2.5rem;font-weight:800;color:#ffd460;">${correct}</div>
+    </div>
+  `);
+  state.qIndex++;
+  setTimeout(() => showQuestion('wrong'), 2200);
+}
+
+function endLevel() {
+  const s = state.scores[state.level - 1];
+  const q = 5;
+  const isNext = state.level < 3;
+  const emoji  = s === q ? '🌟🌟🌟' : s >= 3 ? '💪💪' : '📚';
+
+  render(`
+    <span class="level-badge">انتهت المرحلة ${state.level}</span>
+    <br><br>
+    <div style="font-size:2rem;">${emoji}</div>
+    <h1 style="margin:10px 0;">${s === q ? 'مثالي!' : s >= 3 ? 'جيد جداً!' : 'حاول أكثر!'}</h1>
+    <p style="color:#aaa;margin-bottom:20px;">نتيجتك في هذه المرحلة</p>
+
+    <div style="font-size:2.8rem;font-weight:800;color:#4ecca3;">${s} / ${q}</div>
+    <div class="progress-wrap" style="margin:14px 0;">
+      <div class="progress-fill" style="width:${s/q*100}%"></div>
+    </div>
+
+    <br>
+    ${isNext
+      ? `<button class="btn-yellow" onclick="startLevel(${state.level+1})">المرحلة ${state.level+1} ➡</button>`
+      : `<button class="btn-yellow" onclick="showFinal()">النتيجة النهائية 🏆</button>`
+    }
+  `);
+}
+
+function showFinal() {
+  const [s1,s2,s3] = state.scores;
+  const total = s1+s2+s3;
+  const pct   = Math.round(total/15*100);
+
+  const praise =
+    pct===100 ? ['🏆 مثالي! أنت بطل الرياضيات!','#ffd460'] :
+    pct>=80   ? ['🥇 ممتاز! استمر هكذا!',        '#4ecca3'] :
+    pct>=60   ? ['👍 جيد جداً! التدريب يجعلك أفضل!','#60a5fa'] :
+                ['💙 لا تستسلم! كل يوم تتحسن!',  '#c084fc'];
+
+  const bars = [
+    ['المرحلة 1 – الجمع والطرح', s1, '#4ecca3'],
+    ['المرحلة 2 – الضرب',        s2, '#ffd460'],
+    ['المرحلة 3 – المسائل',      s3, '#c084fc'],
+  ];
+
+  const barsHtml = bars.map(([lbl,s,c]) => `
+    <div class="final-bar">
+      <span style="min-width:145px;color:#ddd;font-size:.85rem;">${lbl}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${s/5*100}%;background:${c}"></div></div>
+      <span class="bar-score" style="color:${c}">${s}/5</span>
+    </div>
+  `).join('');
+
+  render(`
+    <h1>🏆 النتيجة النهائية</h1>
+    <p class="subtitle">أحسنت <strong style="color:#ffd460">${state.name}</strong>! إليك نتيجتك:</p>
+
+    <div class="pct" style="color:${praise[1]};margin:10px 0;">${pct}%</div>
+    <p style="color:${praise[1]};font-size:1.1rem;font-weight:700;margin-bottom:18px;">${praise[0]}</p>
+
+    <div style="text-align:right; padding: 0 4px;">${barsHtml}</div>
+
+    <div class="score-grid" style="margin:20px 0;">
+      <div class="score-card"><div class="sc-num" style="color:#4ecca3">${s1}/5</div><div class="sc-lbl">الجمع والطرح</div></div>
+      <div class="score-card"><div class="sc-num" style="color:#ffd460">${s2}/5</div><div class="sc-lbl">الضرب</div></div>
+      <div class="score-card"><div class="sc-num" style="color:#c084fc">${s3}/5</div><div class="sc-lbl">المسائل</div></div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">🔄 العب مجدداً</button>
+    <button class="btn-blue"    onclick="showWelcome()">👤 لاعب جديد</button>
+  `);
+}
+
+// ── Start ──
+showWelcome();
+</script>
+</body>
+</html>
